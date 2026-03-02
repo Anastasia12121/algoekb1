@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгоритмика · Перерывы · Бонусы групп</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #e9e2ff 0%, #d8ccf5 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* Фиолетовый хедер */
+        .hero {
+            background: linear-gradient(135deg, #392c64 0%, #5b4790 100%);
+            border-radius: 2.5rem 2.5rem 2rem 2rem;
+            padding: 2rem 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 30px -8px #2f2351;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: "⚡ ∞";
+            font-size: 8rem;
+            font-weight: 800;
+            opacity: 0.1;
+            position: absolute;
+            bottom: -20px;
+            right: 20px;
+            color: #d7c0ff;
+            transform: rotate(5deg);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .hero h1 i {
+            color: #f0d6ff;
+        }
+        .hero .sub {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 0.6rem;
+            max-width: 70%;
+        }
+
+        /* Панель управления группами */
+        .groups-bar {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 30px rgba(88, 56, 149, 0.2);
+            border: 1px solid #d9c7ff;
+        }
+        .groups-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 1.2rem;
+        }
+        .groups-header h2 {
+            color: #3e2b6d;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .group-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+        .group-tab {
+            background: #f1eaff;
+            border: 2px solid transparent;
+            border-radius: 3rem;
+            padding: 0.7rem 1.8rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            color: #3c2b62;
+        }
+        .group-tab i {
+            color: #7b62c0;
+        }
+        .group-tab.active {
+            background: #7d63c4;
+            color: white;
+            border-color: #523d92;
+        }
+        .group-tab.active i {
+            color: #ffe484;
+        }
+        .group-tab:hover:not(.active) {
+            background: #e1d3ff;
+            border-color: #b6a0e6;
+        }
+        .group-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .btn {
+            background: #efe6ff;
+            border: none;
+            border-radius: 3rem;
+            padding: 0.7rem 1.5rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #2e2252;
+            border: 1px solid transparent;
+        }
+        .btn i {
+            font-size: 1rem;
+        }
+        .btn:hover {
+            background: #dfd0fc;
+            border-color: #b19ef0;
+        }
+        .btn.danger {
+            background: #ffe0f0;
+            color: #972b64;
+        }
+        .btn.danger:hover {
+            background: #ffcce8;
+        }
+        .btn.primary {
+            background: #7d63c4;
+            color: white;
+        }
+        .btn.primary:hover {
+            background: #6850aa;
+        }
+
+        /* панель учеников (активная группа) */
+        .students-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1.5rem 0 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .students-header h3 {
+            color: #3e2b6d;
+            font-size: 1.6rem;
+        }
+
+        /* сетка учеников */
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+        .student-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.6rem 1.5rem 1.5rem;
+            box-shadow: 0 20px 30px -10px #6550a0;
+            border: 1px solid #e7dbff;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .student-card:hover {
+            transform: translateY(-5px);
+            border-color: #b69eff;
+            box-shadow: 0 25px 35px -12px #5d47a0;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+        .student-name {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #2e1c5a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .alg-balance {
+            background: #ede3ff;
+            border-radius: 3rem;
+            padding: 0.3rem 1rem 0.3rem 0.8rem;
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #412e79;
+            border: 1px solid #c4b0f0;
+        }
+        .delete-student {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: #b482b4;
+            cursor: pointer;
+            padding: 0 5px;
+            transition: 0.1s;
+        }
+        .delete-student:hover {
+            color: #c0392b;
+            transform: scale(1.1);
+        }
+        .bonus-indicator {
+            background: #f2eaff;
+            border-radius: 1.2rem;
+            padding: 0.6rem 1rem;
+            margin: 0.5rem 0 1rem;
+            border: 1px solid #cfb9ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+        .bonus-active {
+            background: #cab7ff;
+            font-weight: 600;
+            border-color: #9c82e6;
+        }
+        .button-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+        .alg-btn {
+            border: none;
+            background: #efe7ff;
+            border-radius: 2.5rem;
+            padding: 0.65rem 0.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex: 1 0 auto;
+            cursor: pointer;
+            color: #342358;
+        }
+        .alg-btn.win {
+            background: #dccdff;
+        }
+        .alg-btn.participate {
+            background: #e7d9ff;
+        }
+        .alg-btn.spend {
+            background: #f3d9ff;
+            color: #532c6d;
+        }
+        .alg-btn:hover {
+            background: #cab6fc;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 2rem;
+            color: #5d4b82;
+            background: rgba(255,255,255,0.6);
+            padding: 1.2rem;
+            border-radius: 3rem;
+            border: 1px solid #c9b3fc;
+        }
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #432c6e;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 3rem;
+            border-left: 6px solid #cfaaff;
+            box-shadow: 0 10px 30px #352b50;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Шапка с новым названием и подзаголовком -->
+    <div class="hero">
+        <h1><i class="fas fa-dragon"></i> Алгоритмика · Перерывы</h1>
+        <div class="sub">Каждые 20₳ = +5 мин</div>
+    </div>
+
+    <!-- Блок групп (7 штук) -->
+    <div class="groups-bar" id="groupsBar">
+        <div class="groups-header">
+            <h2><i class="fas fa-layer-group"></i> Группы</h2>
+            <div class="group-actions">
+                <button class="btn" id="saveAllGroupsBtn" title="Сохранить всё в localStorage"><i class="fas fa-save"></i> Сохранить</button>
+                <button class="btn danger" id="resetStorageBtn" title="Сбросить всё (очистить)"><i class="fas fa-trash-alt"></i> Сброс всех данных</button>
+            </div>
+        </div>
+        <div class="group-selector" id="groupSelector">
+            <!-- будут сгенерированы 7 групп с названиями -->
+        </div>
+        <div style="margin-top: 10px;">
+            <button class="btn primary" id="addStudentToGroupBtn"><i class="fas fa-user-plus"></i> Добавить ученика в текущую группу</button>
+        </div>
+    </div>
+
+    <!-- Заголовок текущей группы -->
+    <div class="students-header">
+        <h3 id="currentGroupTitle">ВП 7.17 · Ученики</h3>
+        <span id="groupStatsSpan" style="font-weight:500; background:#ede2ff; padding:0.4rem 1.2rem; border-radius:2rem;">👥 0 детей · 🪙 0 алгиков</span>
+    </div>
+
+    <!-- Контейнер учеников текущей группы -->
+    <div id="studentsContainer" class="students-grid"></div>
+</div>
+
+<!-- template карточки ученика -->
+<template id="studentCardTemplate">
+    <div class="student-card" data-student-id="">
+        <div class="card-header">
+            <div class="student-name"><i class="fas fa-user-astronaut"></i> <span class="name-text">Имя</span></div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <div class="alg-balance"><span class="balance-value">0</span> ₳</div>
+                <button class="delete-student" title="Удалить ученика"><i class="fas fa-times-circle"></i></button>
+            </div>
+        </div>
+        <!-- индикатор бонуса -->
+        <div class="bonus-indicator" id="bonus-indicator-placeholder">
+            <i class="fas fa-chart-line"></i> <span class="bonus-text">Загрузка...</span>
+        </div>
+        <div class="button-group">
+            <button class="alg-btn win" data-action="win"><i class="fas fa-trophy"></i> +5</button>
+            <button class="alg-btn participate" data-action="participate"><i class="fas fa-hand-peace"></i> +2</button>
+            <button class="alg-btn spend" data-action="spend"><i class="fas fa-arrow-down"></i> списать</button>
+        </div>
+    </div>
+</template>
+
+<script>
+    (function() {
+        // ---- КОНФИГ: 7 групп с предустановленными названиями ----
+        const GROUP_COUNT = 7;
+        const GROUP_NAMES = {
+            1: "ВП 7.17",
+            2: "ГеймД 7.19",
+            3: "ОЛиП 3.15",
+            4: "ГеймД 3.16",
+            5: "ГеймД 6.4",
+            6: "ВП 6.5",
+            7: "ОЛиП 6.6"
+        };
+        const STORAGE_KEY = 'algimonia_namedgroups_v3';
+
+        // Структура: объект, где ключ - номер группы (1..7), значение - массив студентов
+        // Каждый студент: { id, name, balance }
+
+        // Функция создаёт пустую структуру групп (все группы пустые)
+        function emptyGroupsStructure() {
+            const groups = {};
+            for (let i = 1; i <= GROUP_COUNT; i++) {
+                groups[i] = [];  // пустой массив учеников
+            }
+            return groups;
+        }
+
+        // Загружаем данные или создаём пустые (без демо-детей)
+        function loadGroupsData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    // проверка, что у нас 7 групп (если нет - дополним)
+                    for (let i = 1; i <= GROUP_COUNT; i++) {
+                        if (!parsed[i]) parsed[i] = [];
+                    }
+                    return parsed;
+                } catch (e) {
+                    return emptyGroupsStructure();
+                }
+            } else {
+                // НИ ОДНОГО ребенка по умолчанию — пустые группы
+                return emptyGroupsStructure();
+            }
+        }
+
+        // Сохраняем всё
+        function saveGroupsData(groups) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+        }
+
+        // Глобальное состояние
+        let groupsData = loadGroupsData();      // объект { 1: [...], 2: [...], ... }
+        let currentGroup = 1;                   // активная группа (1-7)
+
+        // DOM элементы
+        const groupSelectorDiv = document.getElementById('groupSelector');
+        const studentsContainer = document.getElementById('studentsContainer');
+        const template = document.getElementById('studentCardTemplate');
+        const currentGroupTitle = document.getElementById('currentGroupTitle');
+        const groupStatsSpan = document.getElementById('groupStatsSpan');
+
+        // ---- Функции-помощники для бонусов (каждые 20) ----
+        function getBonusCount(balance) {
+            return Math.floor(balance / 20);
+        }
+
+        function getBonusMessage(balance) {
+            const bonusCount = getBonusCount(balance);
+            const nextThreshold = (Math.floor(balance / 20) + 1) * 20;
+            const needed = nextThreshold - balance;
+            if (bonusCount === 0) {
+                return `⏳ До первого бонуса ${needed}₳`;
+            } else {
+                return `🎯 Бонусов: ${bonusCount}  |  +5 мин через ${needed}₳`;
+            }
+        }
+
+        // Проверка пересечения кратного 20
+        function didCrossMultiple(oldBal, newBal) {
+            return Math.floor(newBal / 20) > Math.floor(oldBal / 20);
+        }
+
+        // ---- Рендеринг вкладок групп ----
+        function renderGroupTabs() {
+            let html = '';
+            for (let g = 1; g <= GROUP_COUNT; g++) {
+                const studentCount = groupsData[g] ? groupsData[g].length : 0;
+                const activeClass = (g === currentGroup) ? 'active' : '';
+                const groupDisplayName = GROUP_NAMES[g] || `Группа ${g}`;
+                html += `<div class="group-tab ${activeClass}" data-group="${g}"><i class="fas fa-users"></i> ${groupDisplayName} <span style="opacity:0.8;font-weight:400;margin-left:5px;">(${studentCount})</span></div>`;
+            }
+            groupSelectorDiv.innerHTML = html;
+
+            // навесить обработчики
+            document.querySelectorAll('.group-tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    const newGroup = parseInt(tab.dataset.group, 10);
+                    if (newGroup !== currentGroup) {
+                        currentGroup = newGroup;
+                        renderGroupTabs();          // перерисовать табы (активный класс)
+                        renderCurrentGroupStudents(); // перерисовать учеников
+                    }
+                });
+            });
+        }
+
+        // ---- Рендеринг учеников текущей группы ----
+        function renderCurrentGroupStudents() {
+            const students = groupsData[currentGroup] || [];
+            studentsContainer.innerHTML = '';
+
+            students.forEach(student => {
+                const card = renderStudentCard(student);
+                studentsContainer.appendChild(card);
+            });
+
+            // обновить заголовок с названием группы
+            currentGroupTitle.innerText = `${GROUP_NAMES[currentGroup]} · Ученики`;
+            const totalAlgs = students.reduce((acc, s) => acc + s.balance, 0);
+            groupStatsSpan.innerHTML = `👥 ${students.length} детей · 🪙 ${totalAlgs} алгиков · 🎖️ бонусов: ${students.reduce((acc,s)=>acc+getBonusCount(s.balance),0)}`;
+        }
+
+        // Создание DOM карточки одного студента
+        function renderStudentCard(student) {
+            const clone = template.content.cloneNode(true);
+            const card = clone.querySelector('.student-card');
+            card.dataset.studentId = student.id;
+
+            card.querySelector('.name-text').textContent = student.name;
+            const balanceSpan = card.querySelector('.balance-value');
+            balanceSpan.textContent = student.balance;
+
+            // бонусный индикатор
+            const bonusDiv = card.querySelector('.bonus-indicator');
+            bonusDiv.innerHTML = `<i class="fas fa-chart-line"></i> ${getBonusMessage(student.balance)}`;
+            if (student.balance >= 20) {
+                bonusDiv.classList.add('bonus-active');
+            } else {
+                bonusDiv.classList.remove('bonus-active');
+            }
+
+            // кнопки действий
+            const winBtn = card.querySelector('.alg-btn.win');
+            const partBtn = card.querySelector('.alg-btn.participate');
+            const spendBtn = card.querySelector('.alg-btn.spend');
+            const deleteBtn = card.querySelector('.delete-student');
+
+            winBtn.addEventListener('click', () => updateStudentBalance(student.id, 5));
+            partBtn.addEventListener('click', () => updateStudentBalance(student.id, 2));
+            spendBtn.addEventListener('click', () => {
+                let val = prompt(`Списать алгики у ${student.name} (макс. ${student.balance}):`, "1");
+                if (val === null) return;
+                const num = parseInt(val);
+                if (!isNaN(num) && num > 0 && num <= student.balance) {
+                    updateStudentBalance(student.id, -num);
+                } else alert(`Число от 1 до ${student.balance}`);
+            });
+
+            deleteBtn.addEventListener('click', () => {
+                if (confirm(`Удалить ученика ${student.name} из группы ${GROUP_NAMES[currentGroup]}?`)) {
+                    deleteStudentById(student.id);
+                }
+            });
+
+            return card;
+        }
+
+        // ---- Функции изменения данных ----
+        function updateStudentBalance(studentId, delta) {
+            const group = currentGroup;
+            const studentIndex = groupsData[group].findIndex(s => s.id === studentId);
+            if (studentIndex === -1) return;
+
+            const student = groupsData[group][studentIndex];
+            const oldBalance = student.balance;
+            let newBalance = oldBalance + delta;
+            if (newBalance < 0) newBalance = 0;
+            student.balance = newBalance;
+
+            // проверка на пересечение кратного 20 (только если увеличение)
+            if (delta > 0 && didCrossMultiple(oldBalance, newBalance)) {
+                const bonusLevel = Math.floor(newBalance / 20);
+                showToast(`✨ ${student.name} заработал бонус +5 мин (уровень ${bonusLevel})!`, 'bonus');
+            }
+
+            saveGroupsData(groupsData);
+            renderCurrentGroupStudents();   // обновляем список группы
+            renderGroupTabs();               // обновить счетчики на табах
+        }
+
+        function deleteStudentById(studentId) {
+            const group = currentGroup;
+            groupsData[group] = groupsData[group].filter(s => s.id !== studentId);
+            saveGroupsData(groupsData);
+            renderCurrentGroupStudents();
+            renderGroupTabs();
+            showToast('🧹 Ученик удален', 'info');
+        }
+
+        // Добавить нового ученика в ТЕКУЩУЮ группу
+        function addNewStudentToCurrentGroup() {
+            const name = prompt('Имя нового ученика:', 'Новичок');
+            if (!name || name.trim() === '') return;
+
+            const newId = 'sid_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
+            const newStudent = {
+                id: newId,
+                name: name.trim(),
+                balance: 0
+            };
+            groupsData[currentGroup].push(newStudent);
+            saveGroupsData(groupsData);
+            renderCurrentGroupStudents();
+            renderGroupTabs();
+            showToast(`➕ ${name} добавлен в группу ${GROUP_NAMES[currentGroup]}`, 'success');
+        }
+
+        // ---- Сброс всех данных (очистить всё) ----
+        function resetAllData() {
+            if (confirm('Очистить ВСЕ группы и удалить всех учеников? (нельзя отменить)')) {
+                groupsData = emptyGroupsStructure();
+                saveGroupsData(groupsData);
+                currentGroup = 1;
+                renderGroupTabs();
+                renderCurrentGroupStudents();
+                showToast('⚠️ Все группы пусты', 'info');
+            }
+        }
+
+        // Явное сохранение (необязательно, но кнопка)
+        function manualSave() {
+            saveGroupsData(groupsData);
+            showToast('💾 Сохранено в localStorage', 'info');
+        }
+
+        // Тосты
+        function showToast(text, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = text;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // ---- Инициализация ----
+        function init() {
+            renderGroupTabs();
+            renderCurrentGroupStudents();
+
+            // Кнопки
+            document.getElementById('addStudentToGroupBtn').addEventListener('click', addNewStudentToCurrentGroup);
+            document.getElementById('saveAllGroupsBtn').addEventListener('click', manualSave);
+            document.getElementById('resetStorageBtn').addEventListener('click', resetAllData);
+        }
+
+        init();
+    })();
+</script>
+
+<!-- Описание изменений -->
+<!--
+    1. Заголовок изменен на "Алгоритмика · Перерывы", подзаголовок "Каждые 20₳ = +5 мин".
+    2. Названия групп изменены на:
+        Группа 1: ВП 7.17
+        Группа 2: ГеймД 7.19
+        Группа 3: ОЛиП 3.15
+        Группа 4: ГеймД 3.16
+        Группа 5: ГеймД 6.4
+        Группа 6: ВП 6.5
+        Группа 7: ОЛиП 6.6
+    3. Названия групп отображаются на вкладках и в заголовке текущей группы.
+    4. Все остальные функции (добавление/удаление учеников, бонусы, сохранение) работают как раньше.
+-->
+</body>
+</html>
